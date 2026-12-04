@@ -13,6 +13,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "EngineUtils.h"
+#include "BehaviorTree/BlackboardComponent.h"
 
 // Sets default values
 AMonster_Usurper::AMonster_Usurper()
@@ -206,6 +207,14 @@ void AMonster_Usurper::UpdateLookAt(float DeltaTime)
 		return;
 	}
 
+
+   
+
+   
+
+    //build.cs 파일의 PublicDependencyModuleNames에 "AIModule"이 추가되어 있어야 컴파일 에러가 나지 않습니다.
+
+
 	// LookAtBoneName = "Head" 초기값
 	const FVector HeadWorldLocation = MeshComp->DoesSocketExist(LookAtBoneName)
 		? MeshComp->GetSocketLocation(LookAtBoneName)
@@ -267,6 +276,26 @@ void AMonster_Usurper::UpdateLookAt(float DeltaTime)
 				: (YawOvershoot > 0.f ? 0.f : 1.f);
 		}
 	}
+
+    // 현재 공격중이고 공격 액션이 불뿜기면 머리 LookAt을 수행하지 않는다.
+    AAIController* AIController = Cast<AAIController>(GetController());
+    if (AIController)
+    {
+        UBlackboardComponent* BlackboardComp = AIController->GetBlackboardComponent();
+        if (BlackboardComp)
+        {
+            //언리얼 엔진의 Cast<>는 UObject 계열의 클래스 포인터끼리 형변환할 때만 사용하는 전용 함수이기 때문에 static_cast를 사용한다.
+            EMonsterCombatState CombatState = static_cast<EMonsterCombatState>(BlackboardComp->GetValueAsEnum(FName("CombatState")));
+            EMonsterAttackType AttackState = static_cast<EMonsterAttackType>(BlackboardComp->GetValueAsEnum(FName("AttackType")));
+
+
+            if (CombatState == EMonsterCombatState::Combat
+                && AttackState == EMonsterAttackType::AK_Flame)
+            {
+                DesiredAlpha = 0;
+            }
+        }
+    }
 
 	LookAtAlpha = FMath::FInterpTo(LookAtAlpha, DesiredAlpha, DeltaTime, LookAtBlendSpeed);
 	// LookAtLocation은 어떻게 사용되는가.
