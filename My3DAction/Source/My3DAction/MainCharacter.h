@@ -179,4 +179,6 @@ public:
     // 왜냐면 몬스터의 공격 패턴에 따라서 다양한 피격 형태가 존재할 수 있기 때문 
     UFUNCTION(BlueprintCallable)
     void Hit();
+
+    virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 };

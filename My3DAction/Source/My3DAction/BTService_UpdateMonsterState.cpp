@@ -73,10 +73,14 @@ void UBTService_UpdateMonsterState::TickNode(UBehaviorTreeComponent& OwnerComp, 
 	EMonsterCombatState NewState = CurrentState;
 
 	// 분노상태
-	if (HealthPct <= EnrageHealthPctThreshold && Target)
-	{
-		NewState = EMonsterCombatState::Enrage;
-	}
+    if (HealthPct <= FlyingHealthPctThreshold && Target)
+    {
+        NewState = EMonsterCombatState::Flying;
+    }
+    else if (HealthPct <= EnrageHealthPctThreshold && Target)
+    {
+        NewState = EMonsterCombatState::Enrage;
+    }
 	// 플레이어 로스트
 	else if (Target && CurrentState == EMonsterCombatState::Passive)
 	{

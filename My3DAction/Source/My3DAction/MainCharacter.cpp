@@ -409,3 +409,17 @@ void AMainCharacter::Look(const FInputActionValue& Value)
 	}
 }
 
+float AMainCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor*
+    DamageCauser)
+{
+    // 구르기 중에는 무적. 불뿜기를 피하는 수단이 된다.
+    if (Rolling())
+    {
+        return 0.f;
+    }
+
+    const float Applied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+    UE_LOG(LogTemp, Log, TEXT("Player took %.1f damage from %s"), Applied, *GetNameSafe(DamageCauser));
+    Hit();      // TODO: 체력 시스템이 생기면 여기서 체력 감소
+    return Applied;
+}

@@ -22,6 +22,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Blackboard")
 	FBlackboardKeySelector TargetActorKey;
 
+    UPROPERTY(EditAnywhere, Category = "Blackboard")
+    FBlackboardKeySelector CombatTypeKey;
 
 	UPROPERTY(EditAnywhere, Category = "Blackboard")
 	FBlackboardKeySelector AttackTypeKey;
@@ -30,4 +32,12 @@ public:
 	FBlackboardKeySelector LoopCountKey;
 protected:
 	virtual void TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
+
+
+private:
+    void SelectNormalAttack(UBlackboardComponent* BlackboardComp, AActor* Monster);
+    void SelectFlyingAttack(UBlackboardComponent* BlackboardComp, AActor* Monster);
+    void SelectEnrageAttack(UBlackboardComponent* BlackboardComp, AActor* Monster);
+
+
 };

@@ -1,4 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 #pragma once
 
@@ -34,6 +34,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Monster AI")
 	float EnrageHealthPctThreshold = 0.3f;
+
+    UPROPERTY(EditAnywhere, Category = "Monster AI")
+    float FlyingHealthPctThreshold = 0.5f;
 
 	// Alert(포효) 상태에서 Combat으로 자동 전환되기까지 걸리는 시간(초). Roar 몽타주 길이와 대략 맞춘다.
 	UPROPERTY(EditAnywhere, Category = "Monster AI")

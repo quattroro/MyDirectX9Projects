@@ -9,6 +9,7 @@
 class UInputAction;
 class UInputMappingContext;
 class UMonsterRangeDebugComponent;
+class UFireBreathComponent;
 
 UCLASS()
 class MY3DACTION_API AMonster_Usurper : public ACharacter
@@ -104,6 +105,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Monster Debug")
 	TObjectPtr<UMonsterRangeDebugComponent> RangeDebugComp;
 
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Fire Breath", meta = (AllowPrivateAccess = "true"))
+    TObjectPtr<UFireBreathComponent> FireBreathComp;
 public:
 	// AIController가 타겟을 감지/소실했을 때 호출. nullptr을 넣으면 정면으로 복귀한다.
 	UFUNCTION(BlueprintCallable, Category = "Look At")

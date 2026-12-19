@@ -14,6 +14,7 @@
 #include "InputActionValue.h"
 #include "EngineUtils.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "FireBreathComponent.h"
 
 // Sets default values
 AMonster_Usurper::AMonster_Usurper()
@@ -50,6 +51,9 @@ AMonster_Usurper::AMonster_Usurper()
 	// 디버그 시각화. 그리기 전용이라 게임플레이에는 영향이 없고,
 	// Shipping 빌드에서는 ENABLE_DRAW_DEBUG가 꺼져 그리기 코드가 전부 빠진다.
 	RangeDebugComp = CreateDefaultSubobject<UMonsterRangeDebugComponent>(TEXT("RangeDebugComp"));
+
+    // 불뿜기 Comp (불뿜기 충돌처리)
+    FireBreathComp = CreateDefaultSubobject<UFireBreathComponent>(TEXT("FireBreathComp"));
 
     Health = MaxHealth;
 }
@@ -115,6 +119,11 @@ void AMonster_Usurper::BeginPlay()
 
 void AMonster_Usurper::Die()
 {
+    if (FireBreathComp)
+    {
+        FireBreathComp->StopBreath();
+    }
+
     // 재생중인 몽타주가 슬롯에서 상태머신을 덮어쓰지 않도록 정지
     if (UAnimInstance* AnimInst = GetMesh()->GetAnimInstance())
     {
