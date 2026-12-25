@@ -87,3 +87,47 @@
   4. 공중 공격 패턴: FlyFlame과 FlyGlide를 UsurperAttack_* 서브트리처럼 만들어요.
 
   어디부터 같이 할지 말씀해 주시면, 그 단계의 구체적인 방법이나 코드를 정리해 드릴게요.
+
+
+
+
+     체력이 FlyingHealthPctThreshold 아래로 떨어지면 BTService_UpdateMonsterState가 CombatState = Flying으로 바꾼다.
+     하지만 BT의 Flying 분기가 비어 있어서 아무 일도 일어나지 않는다.
+     이륙(몽타주 → Flying 모드 → 상승)을 한 번만 실행하는 구조가 필요하다.
+     사용자는 직접 구현하길 원한다. 따라서 Claude는 프로젝트 파일을 수정하지 않고 코드와 단계만 안내한다.
+
+     확인한 사실 (애니메이션 분석)
+
+     - TakeOff/Land/FlyIdle/FlyForward 모두 루트 모션이 꺼져 있다. 대신 본 애니메이션이 몸을 직접 띄운다.
+       - Root 본 Z: 지상 286, TakeOff 끝 896, FlyIdle 896~1100, Land 끝 286.
+       - 즉 애니만으로 용이 약 6m 떠 보이고, 캡슐은 땅에 그대로 있다.
+     - TakeOff 끝 포즈와 FlyIdle 시작 포즈가 같다(896). Land 시작/끝도 FlyIdle/Idle과 맞물린다.
+       - 그래서 Flying 모드 전환은 몽타주 시작 시점에 해야 한다. 몽타주가 끝날 때 바꾸면 블렌드아웃 동안 몸이 땅 포즈
+         쪽으로 출렁인다.
+     - TakeOff 몽타주는 아직 없다. AM_Monster_* 중에 없다.
+
+     구현 (사용자)
+
+     1. Monster_Usurper: BeginFlying() 추가(SetMovementMode(MOVE_Flying), StopMovementImmediately). EndFlying()
+        추가(MOVE_Falling → 착지하면 자동으로 Walking).
+     2. 신규 BTTask_TakeOff.h/.cpp (UTF-8 BOM)
+        - ExecuteTask: StopMovement → BeginFlying → Montage_Play → InProgress.
+        - TickTask: 몽타주가 끝나면 Ascend 단계로 넘어가 AddMovementInput(Up)(속도는 MaxFlySpeed). TargetZ에 도달하면 BB
+          IsAirborne = true → Succeeded.
+        - 단계와 TargetZ는 NodeMemory(GetInstanceMemorySize)에 둔다. 태스크 오브젝트는 모든 AI가 공유하기 때문이다.
+        - ExtraAltitude 기본값은 0이다(애니가 이미 띄워 주므로).
+     3. 에셋: TakeOffAnim으로 AM_Monster_TakeOff 몽타주를 만든다. BB에 bool 키 IsAirborne을 추가한다.
+     4. BT Flying 분기 Selector의 첫 자식으로 TakeOff 시퀀스를 넣는다.
+        - 데코레이터는 Blackboard IsAirborne Is Not Set → 이것이 "한 번만 실행"이다.
+        - 그 뒤에 공중 패턴을 둔다.
+     5. AnimBP: IsFlying = CharacterMovement->IsFlying().
+     6. Build.bat 풀빌드: 새 UCLASS라서 필요하다.
+
+     검증 (Claude, 사용자 구현 후)
+
+     - bt inspect로 구조와 데코레이터를 확인한다.
+     - PIE에서 몬스터 체력을 임계값 아래로 내린 뒤 다음을 확인한다.
+       - 로그에 CombatState → Flying이 찍히는지.
+       - 스크린샷에서 이륙이 매끄럽게 이어지는지.
+       - 이륙이 1회만 실행되는지(로그 "PlayMontage" 횟수).
+
