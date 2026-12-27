@@ -52,3 +52,11 @@ enum class ERetreatMoveMode : uint8
 	Backstep	UMETA(DisplayName = "Backstep"),	// 네비메시를 따라 뒤로 걸어서 물러난다
 	BackJump	UMETA(DisplayName = "BackJump")		// LaunchCharacter 임펄스로 뒤로 도약한다
 };
+
+// 움직임 모드
+UENUM(BlueprintType)
+enum class EMonsterMovementMode : uint8
+{
+    Grounded	UMETA(DisplayName = "Grounded"),	// 네비메시를 따라 뒤로 걸어서 물러난다
+    Flying  	UMETA(DisplayName = "Flying")		// LaunchCharacter 임펄스로 뒤로 도약한다
+};

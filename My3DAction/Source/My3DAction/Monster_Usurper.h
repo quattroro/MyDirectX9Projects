@@ -118,6 +118,10 @@ public:
 
     void Die();
 
+    void BeginFlying();
+    void EndFlying();
+
+
 public:
 	UFUNCTION(BlueprintCallable)
 	void Hit(FVector pos, FVector dir);

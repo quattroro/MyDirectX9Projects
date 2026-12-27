@@ -147,6 +147,16 @@ void AMonster_Usurper::Die()
    // GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 }
 
+void AMonster_Usurper::BeginFlying()
+{
+
+}
+
+void AMonster_Usurper::EndFlying()
+{
+
+}
+
 void AMonster_Usurper::UpdateHealthUI()
 {
     if (HealthWidget)

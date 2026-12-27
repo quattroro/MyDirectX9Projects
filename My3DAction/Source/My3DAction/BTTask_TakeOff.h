@@ -19,6 +19,9 @@ public:
     // 에셋 로드 시 블랙보드 키 셀렉터를 실제 블랙보드 키에 연결한다.
     virtual void InitializeFromAsset(UBehaviorTree& Asset) override;
 
+    int TakeOffStep;
+
+    bool bMontagePlayStarted;
 protected:
     virtual EBTNodeResult::Type ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory) override;
     virtual void TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds) override;
